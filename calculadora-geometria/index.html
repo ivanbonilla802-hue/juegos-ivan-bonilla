@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Calculadora de Geometría · Iván Bonilla</title>
+  <style>:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#18313b;background:#edf2f1;--ink:#18313b;--muted:#50666d;--teal:#176e68;--line:#d3dfdd;--gold:#f5c477}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}button,select,input{font:inherit}button,select{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d99639;outline-offset:2px}
+.hero{background:linear-gradient(125deg,#102a35,#174b50);color:#fff;padding:24px max(20px,calc((100vw - 1120px)/2)) 21px}
+.brand{display:flex;gap:14px;align-items:center}.mark{width:52px;height:52px;flex:none}
+.eyebrow,.kicker{font-size:10px;font-weight:800;letter-spacing:.15em;margin:0 0 4px}
+.eyebrow{color:#9ce1d1}.hero h1{font-size:clamp(25px,4.8vw,43px);line-height:1.08;letter-spacing:-.055em;margin:0}
+.subtitle{color:#d0e3e1;margin:10px 0 0;font-size:15px}
+.layout{max-width:1160px;margin:auto;padding:22px 20px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+.tools h2{font-size:15px;margin:0 0 12px;color:var(--muted)}.tool-list{display:grid;gap:6px}
+.tool{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid transparent;background:transparent;color:var(--ink);padding:10px;border-radius:12px;min-height:52px}
+.tool[aria-current=true]{background:#d7eae4;border-color:#9ac7bb;color:#11574f}.tool:hover{background:#dfeae7}
+.tool svg{width:31px;height:31px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
+.tool span{font-size:15px;font-weight:700}
+.workspace{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(15px,3vw,28px);box-shadow:0 8px 25px #19343b0b;min-width:0}
+.tool-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.kicker{color:var(--teal)}
+.unit-switch{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:#f2f7f4}
+.unit-switch button{border:0;border-radius:7px;background:transparent;color:var(--ink);font-weight:700;padding:7px 9px;min-height:34px}
+.unit-switch button[aria-pressed=true]{background:var(--teal);color:white}
+footer p{margin:5px 0}footer button{font-size:13px;margin:5px 0}
+.tool-head h2{font-size:clamp(25px,4vw,35px);letter-spacing:-.05em;margin:0;line-height:1.12}
+#description{color:var(--muted);font-size:14px;margin:5px 0 0}.unit-picker,.mode-label,.field label{display:grid;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}
+select,input{border:1px solid #aabfbd;background:#f9fbfa;border-radius:10px;color:var(--ink);padding:10px 12px;min-height:44px;min-width:0}
+.diagram{margin:17px 0;background:linear-gradient(145deg,#e9f4f0,#f4f7f1);border:1px solid #d4e5de;border-radius:14px;display:grid;place-items:center;min-height:150px;overflow:hidden}
+.diagram svg{width:min(100%,420px);height:180px;display:block}.shape{fill:#c3e0d6;stroke:#237568;stroke-width:2.5;stroke-linejoin:round}
+.guide{fill:none;stroke:#aa6b21;stroke-width:1.6;stroke-dasharray:5 4}.dim{fill:#775018;font-size:12px;font-weight:700}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin-top:14px}
+.field{min-width:0}.input-wrap{display:flex;gap:5px}.input-wrap input{width:100%;font-size:17px;font-variant-numeric:tabular-nums}
+.sign{border:1px solid var(--line);border-radius:9px;background:#e8f1ed;color:var(--ink);min-width:43px}
+.hint{font-size:12px;color:var(--muted);margin:8px 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.primary,.secondary{border-radius:10px;min-height:42px;padding:9px 16px;font-weight:700}
+.primary{background:var(--teal);border:1px solid var(--teal);color:white}.secondary{background:#f1f6f3;border:1px solid var(--line);color:var(--ink)}
+.error{background:#fff0ec;color:#8d2b1e;padding:10px 13px;border-radius:10px;font-size:14px}
+.results{border-top:1px solid var(--line);margin-top:20px;padding-top:17px}.result-head{display:flex;align-items:center;justify-content:space-between}
+.result-head h3{font-size:20px;margin:0}.result-head button{font-size:12px;min-height:34px;padding:6px 12px}
+dl{margin:8px 0}.result-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #e3ebe8;padding:10px 0;align-items:baseline}
+dt{font-size:14px;color:var(--muted)}dd{margin:0;font-weight:750;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.formula{margin-top:15px;background:#eaf4ef;border-left:3px solid var(--teal);padding:10px 13px;border-radius:6px;font-size:13px}
+.formula p{margin:4px 0 0;line-height:1.5}footer{text-align:center;color:var(--muted);font-size:12px;padding:14px 15px max(20px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+#copyFallback{width:100%;min-height:130px;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);background:#f7faf8}
+@media(max-width:750px){.hero{padding:max(18px,env(safe-area-inset-top)) 15px 15px}.mark{width:42px;height:42px}.layout{display:block;padding:12px 10px}.tools h2{font-size:12px;margin:0 0 7px}.tool-list{display:flex;overflow-x:auto;gap:6px;padding:0 0 9px;scrollbar-width:thin}.tool{flex:none;min-height:40px;padding:7px 10px;border-color:var(--line);background:#f8fbfa}.tool svg{width:22px;height:22px}.tool span{font-size:13px}.workspace{border-radius:16px;padding:15px}.diagram svg{height:145px}.diagram{min-height:125px;margin:12px 0}.actions button{flex:1 1 auto}}
+@media(max-width:480px){.tool-head{flex-wrap:wrap}.unit-picker{width:100%}.unit-switch{width:max-content}}
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 52 52" aria-hidden="true">
+        <path d="M26 5 48 43H4Z" fill="none" stroke="#f5c477" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="26" cy="30" r="9" fill="none" stroke="#8fe0cd" stroke-width="2.5"/>
+        <path d="M26 5v38M4 43l22-13 22 13" stroke="#8fe0cd" stroke-width="1" opacity=".65" fill="none"/>
+      </svg>
+      <div><p class="eyebrow">HERRAMIENTAS DE IVÁN BONILLA</p>
+      <h1>Calculadora de Geometría</h1></div>
+    </div>
+    <p class="subtitle">Figuras, medidas y ángulos en un solo lugar.</p>
+  </header>
+  <main class="layout">
+    <nav class="tools" aria-label="Calculadoras">
+      <h2>Figuras y herramientas</h2>
+      <div id="toolList" class="tool-list"></div>
+    </nav>
+    <section class="workspace" aria-labelledby="toolTitle">
+      <div class="tool-head">
+        <div><p class="kicker">CALCULADORA</p><h2 id="toolTitle">Cuadrado</h2><p id="description"></p></div>
+        <div id="unitWrap" class="unit-picker"><span>Unidad</span>
+          <div class="unit-switch" role="group" aria-label="Unidad de longitud">
+            <button type="button" data-unit="m">m</button>
+            <button type="button" data-unit="cm">cm</button>
+            <button type="button" data-unit="mm">mm</button>
+            <button type="button" data-unit="km">km</button>
+          </div>
+          <select id="unit" aria-label="Unidad de longitud" hidden>
+            <option value="mm">mm</option><option value="cm">cm</option>
+            <option value="m" selected>m</option><option value="km">km</option>
+          </select>
+        </div>
+      </div>
+      <div class="diagram" id="diagram" aria-label="Diagrama de la figura"></div>
+      <form id="calculator" novalidate>
+        <label class="mode-label" id="modeWrap">Datos conocidos
+          <select id="mode"></select>
+        </label>
+        <div id="fields" class="fields"></div>
+        <p class="hint">Puedes usar coma o punto para los decimales.</p>
+        <div class="actions">
+          <button class="primary" type="submit">Calcular</button>
+          <button class="secondary" type="button" id="example">Cargar ejemplo</button>
+          <button class="secondary" type="button" id="clear">Limpiar</button>
+        </div>
+      </form>
+      <p id="error" class="error" role="alert" hidden></p>
+      <section id="results" class="results" aria-live="polite" hidden>
+        <div class="result-head"><h3>Resultados</h3><button id="copy" class="secondary" type="button">Copiar</button></div>
+        <dl id="resultRows"></dl>
+        <div class="formula"><strong>Fórmulas</strong><p id="formulaText"></p></div>
+      </section>
+      <textarea id="copyFallback" aria-label="Resultados para copiar" readonly hidden></textarea>
+      <p id="notice" role="status" class="hint"></p>
+    </section>
+  </main>
+  <footer>
+    <p>© Iván Bonilla. Todos los derechos reservados. Hecho en Nicaragua. · Versión 1.1</p>
+    <button type="button" class="secondary" id="checkUpdate">Buscar actualización</button>
+    <p id="updateNotice" role="status"></p>
+  </footer>
+  <script>(function(root,factory){
+  const api=factory();
+  if(typeof module==="object"&&module.exports)module.exports=api;
+  else root.Geometria=api;
+})(typeof globalThis!=="undefined"?globalThis:this,function(){
+  "use strict";
+  const L=(id,label)=>({id,label,kind:"length"});
+  const A=(id,label)=>({id,label,kind:"area"});
+  const N=(id,label)=>({id,label,kind:"number"});
+  const G=(id,label)=>({id,label,kind:"angle"});
+  const mode=(name,...fields)=>({name,fields});
+  const TOOLS=[
+    {id:"square",name:"Cuadrado",desc:"Área, perímetro y diagonal",modes:[
+      mode("Lado conocido",L("x","Lado")),mode("Diagonal conocida",L("x","Diagonal")),
+      mode("Área conocida",A("x","Área")),mode("Perímetro conocido",L("x","Perímetro"))]},
+    {id:"rectangle",name:"Rectángulo",desc:"Área, diagonal y ángulo",modes:[
+      mode("Base y altura",L("a","Base"),L("b","Altura")),
+      mode("Base y diagonal",L("a","Base"),L("d","Diagonal"))]},
+    {id:"circle",name:"Círculo",desc:"Radio, diámetro y circunferencia",modes:[
+      mode("Radio conocido",L("x","Radio")),mode("Diámetro conocido",L("x","Diámetro")),
+      mode("Circunferencia conocida",L("x","Longitud de circunferencia")),
+      mode("Área conocida",A("x","Área"))]},
+    {id:"triangle",name:"Triángulo",desc:"Área, perímetro y ángulos",modes:[
+      mode("Tres lados",L("a","Lado a"),L("b","Lado b"),L("c","Lado c")),
+      mode("Base y altura",L("a","Base"),L("h","Altura"))]},
+    {id:"right",name:"Triángulo rectángulo",desc:"Hipotenusa y ángulos",modes:[
+      mode("Dos catetos",L("a","Cateto a"),L("b","Cateto b")),
+      mode("Cateto e hipotenusa",L("a","Cateto a"),L("c","Hipotenusa"))]},
+    {id:"rhombus",name:"Rombo",desc:"Diagonales, área y ángulos",modes:[
+      mode("Dos diagonales",L("d","Diagonal mayor"),L("e","Diagonal menor"))]},
+    {id:"trapezoid",name:"Trapecio isósceles",desc:"Área, lados y diagonales",modes:[
+      mode("Bases y altura",L("a","Base mayor"),L("b","Base menor"),L("h","Altura"))]},
+    {id:"polygon",name:"Polígono regular",desc:"Apotema, radio y ángulos",modes:[
+      mode("Lados iguales",N("n","Número de lados"),L("s","Longitud del lado"))]},
+    {id:"angles",name:"Ángulos y grados",desc:"Grados, radianes y trigonometría",modes:[
+      mode("Grados decimales",G("x","Ángulo en grados")),
+      mode("Radianes",N("x","Ángulo en radianes")),
+      mode("Gradianes",N("x","Ángulo en gradianes")),
+      mode("Grados, minutos y segundos",N("d","Grados"),N("m","Minutos"),N("s","Segundos"))]}
+  ];
+  const units={mm:.001,cm:.01,m:1,km:1000};
+  function parse(value){
+    const s=String(value??"").trim();
+    if(!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(s))throw Error("Escribe un número válido en cada campo.");
+    const n=Number(s.replace(",","."));
+    if(!Number.isFinite(n)||Math.abs(n)>1e9)throw Error("El valor debe estar entre −1 000 000 000 y 1 000 000 000.");
+    return n;
+  }
+  const rad=x=>x*Math.PI/180, deg=x=>x*180/Math.PI;
+  const row=(label,value,kind="length")=>({label,value,kind});
+  const result=(rows,formula)=>({rows,formula});
+  const angle=(a,b,c)=>deg(Math.acos(Math.max(-1,Math.min(1,(a*a+b*b-c*c)/(2*a*b)))));
+  function calculate(id,modeIndex,raw){
+    const tool=TOOLS.find(t=>t.id===id), m=tool&&tool.modes[modeIndex];
+    if(!m)throw Error("Selecciona una figura válida.");
+    const v={};
+    for(const f of m.fields){
+      const n=parse(raw[f.id]);
+      if(id!=="angles"&&n<=0)throw Error(f.label+" debe ser mayor que cero.");
+      v[f.id]=n;
+    }
+    let a=v.a,b=v.b,c=v.c,x=v.x,h=v.h,d=v.d,e=v.e;
+    switch(id){
+      case "square":{
+        const s=[x,x/Math.SQRT2,Math.sqrt(x),x/4][modeIndex];
+        return result([row("Lado",s),row("Área",s*s,"area"),row("Perímetro",4*s),
+          row("Diagonal",s*Math.SQRT2),row("Ángulo interior",90,"angle")],
+          "A = l² · P = 4l · d = l√2");
+      }
+      case "rectangle":{
+        if(modeIndex===1){if(d<=a)throw Error("La diagonal debe ser mayor que la base.");b=Math.sqrt((d-a)*(d+a));}
+        d=Math.hypot(a,b);
+        return result([row("Base",a),row("Altura",b),row("Área",a*b,"area"),row("Perímetro",2*(a+b)),
+          row("Diagonal",d),row("Ángulo con la base",deg(Math.atan2(b,a)),"angle")],
+          "A = b·h · P = 2(b+h) · d = √(b²+h²)");
+      }
+      case "circle":{
+        const r=[x,x/2,x/(2*Math.PI),Math.sqrt(x/Math.PI)][modeIndex];
+        return result([row("Radio",r),row("Diámetro",2*r),row("Circunferencia",2*Math.PI*r),
+          row("Área",Math.PI*r*r)],"C = 2πr · A = πr² · d = 2r");
+      }
+      case "triangle":{
+        if(modeIndex===1)return result([row("Área",a*h/2,"area")],"A = b·h / 2");
+        const [u,w,z]=[a,b,c].sort((p,q)=>q-p);
+        if(z<=u-w)throw Error("Los tres lados no forman un triángulo.");
+        const area=Math.sqrt((u+(w+z))*(z-(u-w))*(z+(u-w))*(u+(w-z)))/4;
+        const A=angle(b,c,a), B=angle(a,c,b), C=180-A-B;
+        return result([row("Área",area,"area"),row("Perímetro",a+b+c),row("Ángulo A",A,"angle"),
+          row("Ángulo B",B,"angle"),row("Ángulo C",C,"angle")],
+          "s = (a+b+c)/2 · A = √[s(s−a)(s−b)(s−c)] · Ley de cosenos");
+      }
+      case "right":{
+        if(modeIndex===1){if(c<=a)throw Error("La hipotenusa debe ser mayor que el cateto.");b=Math.sqrt((c-a)*(c+a));}
+        c=Math.hypot(a,b);
+        const A=deg(Math.atan2(a,b));
+        return result([row("Cateto a",a),row("Cateto b",b),row("Hipotenusa",c),
+          row("Área",a*b/2,"area"),row("Perímetro",a+b+c),row("Ángulo A",A,"angle"),
+          row("Ángulo B",90-A,"angle"),row("Ángulo recto",90,"angle")],
+          "c² = a²+b² · A = a·b/2 · tan(α) = a/b");
+      }
+      case "rhombus":{
+        if(e>d)throw Error("La diagonal menor no puede superar a la mayor.");
+        const side=Math.hypot(d/2,e/2),alpha=2*deg(Math.atan2(e,d));
+        return result([row("Área",d*e/2,"area"),row("Lado",side),row("Perímetro",4*side),
+          row("Ángulo agudo",alpha,"angle"),row("Ángulo obtuso",180-alpha,"angle")],
+          "A = D·d/2 · l = √[(D/2)²+(d/2)²]");
+      }
+      case "trapezoid":{
+        if(b>a)throw Error("La base mayor debe ser igual o mayor que la menor.");
+        const side=Math.hypot(h,(a-b)/2),diag=Math.hypot(h,(a+b)/2),alpha=deg(Math.atan2(h,(a-b)/2));
+        return result([row("Área",((a+b)/2)*h,"area"),row("Lado oblicuo",side),row("Perímetro",a+b+2*side),
+          row("Diagonal",diag),row("Ángulo de la base mayor",alpha,"angle"),row("Ángulo superior",180-alpha,"angle")],
+          "A = (B+b)h/2 · l = √[h²+((B−b)/2)²]");
+      }
+      case "polygon":{
+        const n=v.n,s=v.s;
+        if(!Number.isInteger(n)||n<3||n>1000)throw Error("El número de lados debe ser un entero entre 3 y 1000.");
+        const R=s/(2*Math.sin(Math.PI/n)),ap=s/(2*Math.tan(Math.PI/n)),P=n*s;
+        const rows=[row("Perímetro",P),row("Área",P*ap/2,"area"),row("Apotema",ap),
+          row("Radio circunscrito",R),row("Ángulo interior",180-360/n,"angle"),
+          row("Ángulo exterior",360/n,"angle"),row("Número de diagonales",n*(n-3)/2,"number")];
+        if(n>=4)rows.push(row("Diagonal más corta",2*R*Math.sin(2*Math.PI/n)));
+        return result(rows,"a = l/[2 tan(π/n)] · A = P·a/2 · D = n(n−3)/2");
+      }
+      case "angles":{
+        if(modeIndex===3&&(v.m<0||v.m>=60||v.s<0||v.s>=60))
+          throw Error("Los minutos y segundos deben estar entre 0 y menos de 60.");
+        const dms=modeIndex===3?(String(raw.d).trim().startsWith("-")?-1:1)*
+          (Math.abs(v.d)+v.m/60+v.s/3600):0;
+        const r=[rad(x),x,x*Math.PI/200,rad(dms)][modeIndex],dgr=deg(r);
+        const clean=n=>Math.abs(n)<1e-14?0:n;
+        const sin=clean(Math.sin(r)),cos=clean(Math.cos(r));
+        return result([row("Grados",dgr,"angle"),row("Grados, minutos y segundos",dgr,"dms"),
+          row("Radianes",r,"rad"),row("Gradianes",dgr/0.9,"gon"),
+          row("Seno",sin,"number"),row("Coseno",cos,"number"),
+          row("Tangente",Math.abs(cos)<1e-12?null:sin/cos,"number")],
+          "π rad = 180° = 200 gon · tan(θ) = sen(θ)/cos(θ)");
+      }
+      default: throw Error("Figura desconocida.");
+    }
+  }
+  return {TOOLS,units,parse,calculate};
+});
+</script>
+  <script>(function(){
+  "use strict";
+  const {TOOLS,units,parse,calculate}=Geometria;
+  const $=id=>document.getElementById(id);
+  const shapes={
+    square:'<rect class="shape" x="65" y="18" width="86" height="86"/><path class="guide" d="M65 104 151 18"/><text class="dim" x="107" y="122">l</text><text class="dim" x="111" y="55">d</text>',
+    rectangle:'<rect class="shape" x="32" y="27" width="150" height="74"/><path class="guide" d="M32 101 182 27"/><text class="dim" x="104" y="118">b</text><text class="dim" x="190" y="67">h</text><text class="dim" x="105" y="55">d</text>',
+    circle:'<circle class="shape" cx="107" cy="65" r="49"/><path class="guide" d="M58 65h98M107 65l34-34"/><circle cx="107" cy="65" r="3" fill="#237568"/><text class="dim" x="126" y="45">r</text><text class="dim" x="102" y="82">d</text>',
+    triangle:'<path class="shape" d="M29 103 100 16 186 103Z"/><path class="guide" d="M100 16v87"/><text class="dim" x="106" y="64">h</text><text class="dim" x="56" y="55">c</text><text class="dim" x="150" y="56">a</text><text class="dim" x="104" y="121">b</text>',
+    right:'<path class="shape" d="M42 103V20l133 83Z"/><path class="guide" d="M42 89h14v14"/><text class="dim" x="27" y="65">b</text><text class="dim" x="105" y="121">a</text><text class="dim" x="115" y="50">c</text>',
+    rhombus:'<path class="shape" d="M25 65 107 16 189 65 107 114Z"/><path class="guide" d="M25 65h164M107 16v98"/><text class="dim" x="148" y="59">D</text><text class="dim" x="112" y="94">d</text>',
+    trapezoid:'<path class="shape" d="M23 103 60 29h99l37 74Z"/><path class="guide" d="M60 29v74M60 29l136 74"/><text class="dim" x="105" y="22">b</text><text class="dim" x="108" y="121">B</text><text class="dim" x="64" y="69">h</text>',
+    polygon:'<path class="shape" d="M107 13 155 40 155 92 107 119 59 92 59 40Z"/><path class="guide" d="M107 13v53l48 26M59 40l96 52"/><circle cx="107" cy="66" r="3" fill="#237568"/><text class="dim" x="162" y="69">l</text><text class="dim" x="111" y="42">R</text>',
+    angles:'<path class="shape" d="M54 103h130L54 22Z"/><path class="guide" d="M86 103a32 32 0 0 0-5-17"/><text class="dim" x="89" y="91">θ</text>'
+  };
+  const icons={
+    square:'<rect x="5" y="5" width="22" height="22"/><path d="m5 27 22-22"/>',
+    rectangle:'<rect x="2" y="8" width="28" height="16"/><path d="m2 24 28-16"/>',
+    circle:'<circle cx="16" cy="16" r="12"/><path d="M4 16h24"/>',
+    triangle:'<path d="M3 27 15 4l14 23Z"/>',
+    right:'<path d="M5 27V5l23 22Z M5 22h5v5"/>',
+    rhombus:'<path d="m2 16 14-12 14 12-14 12Z M2 16h28M16 4v24"/>',
+    trapezoid:'<path d="m2 26 6-20h16l6 20Z"/>',
+    polygon:'<path d="m16 3 12 7v12l-12 7-12-7V10Z"/>',
+    angles:'<path d="M4 26h24M4 26 23 5M13 26a9 9 0 0 0-3-7"/>'
+  };
+  const examples={
+    square:[["5"],["7,0710678"],["25"],["20"]],
+    rectangle:[["8","6"],["8","10"]],circle:[["3"],["6"],["18,8495559"],["28,2743339"]],
+    triangle:[["3","4","5"],["8","6"]],right:[["3","4"],["3","5"]],
+    rhombus:[["8","6"]],trapezoid:[["10","6","4"]],polygon:[["6","4"]],
+    angles:[["45"],["1,5707963"],["100"],["30","15","0"]]
+  };
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem("geometria_civil_v1")||"{}")||{};}catch(e){}
+  let id=TOOLS.some(t=>t.id===saved.id)?saved.id:"square";
+  let index=Number.isInteger(saved.index)?saved.index:0;
+  let unit=Object.hasOwn(units,saved.unit)?saved.unit:"m";
+  let cache=saved.cache&&typeof saved.cache==="object"?saved.cache:{};
+  let lastResult=null;
+  const tool=()=>TOOLS.find(t=>t.id===id);
+  const key=()=>id+":"+index;
+  const fields=()=>tool().modes[index].fields;
+  const persist=()=>{try{localStorage.setItem("geometria_civil_v1",JSON.stringify({id,index,unit,cache}));}catch(e){}};
+  const svg=(body,view,cls="")=>'<svg class="'+cls+'" viewBox="'+view+'" aria-hidden="true">'+body+'</svg>';
+  const make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
+  function values(){
+    if(!cache[key()]||typeof cache[key()]!=="object"){
+      const sample=examples[id][index]||[];
+      cache[key()]={};fields().forEach((f,i)=>cache[key()][f.id]=sample[i]||"");
+    }
+    return cache[key()];
+  }
+  function formatNumber(n){
+    if(n===null||!Number.isFinite(n))return "No definida";
+    if(Object.is(n,-0)||n===0)return "0";
+    if(Math.abs(n)<1e-6||Math.abs(n)>=1e12)return n.toExponential(5).replace(".",",");
+    return new Intl.NumberFormat("es-NI",{maximumFractionDigits:6}).format(n);
+  }
+  function dms(n){
+    const sign=n<0?"−":"",total=Math.round(Math.abs(n)*360000)/100;
+    const d=Math.floor(total/3600),m=Math.floor((total-d*3600)/60),s=total-d*3600-m*60;
+    return sign+d+"° "+m+"′ "+formatNumber(s)+"″";
+  }
+  function formatRow(r){
+    if(r.kind==="dms")return dms(r.value);
+    const suffix={length:" "+unit,area:" "+unit+"²",angle:"°",rad:" rad",gon:" gon",number:""}[r.kind]||"";
+    return formatNumber(r.value)+(r.value===null?"":suffix);
+  }
+  function renderTools(){
+    $("toolList").replaceChildren();
+    for(const t of TOOLS){
+      const b=make("button",undefined,"tool");b.type="button";
+      b.setAttribute("aria-current",String(t.id===id));
+      b.innerHTML=svg(icons[t.id],"0 0 32 32")+ "<span></span>";
+      b.querySelector("span").textContent=t.name;
+      b.onclick=()=>{if(id===t.id)return;id=t.id;index=0;render();persist();};
+      $("toolList").appendChild(b);
+    }
+  }
+  function renderForm(){
+    $("toolTitle").textContent=tool().name;$("description").textContent=tool().desc;
+    $("unitWrap").hidden=id==="angles";$("unit").value=unit;
+    document.querySelectorAll("[data-unit]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.unit===unit)));
+    $("diagram").innerHTML=svg(shapes[id],"0 0 220 135");
+    $("diagram").setAttribute("role","img");$("diagram").setAttribute("aria-label","Diagrama de "+tool().name);
+    $("modeWrap").hidden=tool().modes.length<2;
+    $("mode").replaceChildren();
+    tool().modes.forEach((m,i)=>{const o=make("option",m.name);o.value=i;$("mode").appendChild(o);});
+    $("mode").value=String(index);
+    $("fields").replaceChildren();
+    const v=values();
+    for(const f of fields()){
+      const wrap=make("div",undefined,"field"),label=make("label"),line=make("div",undefined,"input-wrap");
+      const suffix=f.kind==="length"?" ("+unit+")":f.kind==="area"?" ("+unit+"²)":f.kind==="angle"?" (°)":"";
+      label.htmlFor="field_"+f.id;label.textContent=f.label+suffix;
+      const input=make("input");input.id="field_"+f.id;input.type="text";input.inputMode="decimal";
+      input.autocomplete="off";input.value=String(v[f.id]??"");
+      input.oninput=()=>{v[f.id]=input.value;persist();invalidate();};
+      line.appendChild(input);
+      if(id==="angles"){
+        const sign=make("button","±","sign");sign.type="button";sign.setAttribute("aria-label","Cambiar signo de "+f.label);
+        sign.onclick=()=>{input.value=input.value.startsWith("-")?input.value.slice(1):"-"+(input.value||"0");input.dispatchEvent(new Event("input"));};
+        line.appendChild(sign);
+      }
+      wrap.append(label,line);$("fields").appendChild(wrap);
+    }
+  }
+  function invalidate(){
+    lastResult=null;$("results").hidden=true;$("error").hidden=true;
+    $("copyFallback").hidden=true;
+    $("notice").textContent="Pulsa Calcular para obtener los resultados.";
+  }
+  function solve(){
+    $("error").hidden=true;$("notice").textContent="";$("copyFallback").hidden=true;
+    try{
+      const r=calculate(id,index,values());
+      $("resultRows").replaceChildren();
+      for(const row of r.rows){
+        const pair=make("div",undefined,"result-row");
+        pair.append(make("dt",row.label),make("dd",formatRow(row)));$("resultRows").appendChild(pair);
+      }
+      $("formulaText").textContent=r.formula;$("results").hidden=false;lastResult=r;persist();
+    }catch(e){
+      lastResult=null;$("results").hidden=true;$("error").textContent=e.message;$("error").hidden=false;
+    }
+  }
+  function render(){
+    if(index<0||index>=tool().modes.length)index=0;
+    renderTools();renderForm();solve();
+  }
+  $("calculator").onsubmit=e=>{e.preventDefault();solve();};
+  $("mode").onchange=()=>{index=Number($("mode").value);renderForm();solve();persist();};
+  $("unit").onchange=()=>{
+    const next=$("unit").value,ratio=units[unit]/units[next];
+    for(const t of TOOLS)for(let i=0;i<t.modes.length;i++){
+      const data=cache[t.id+":"+i];if(!data)continue;
+      for(const f of t.modes[i].fields){
+        if(f.kind!=="length"&&f.kind!=="area")continue;
+        if(!data[f.id])continue;
+        try{
+          const n=parse(data[f.id])*Math.pow(ratio,f.kind==="area"?2:1);
+          data[f.id]=Math.abs(n)>1e9?"":new Intl.NumberFormat("en-US",{useGrouping:false,maximumSignificantDigits:12}).format(n);
+        }catch(e){data[f.id]="";}
+      }
+    }
+    unit=next;renderForm();solve();persist();
+  };
+  document.querySelectorAll("[data-unit]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.unit===unit)return;
+    $("unit").value=b.dataset.unit;$("unit").dispatchEvent(new Event("change"));
+  });
+  $("checkUpdate").onclick=()=>{
+    const handler=window.webkit?.messageHandlers?.checkUpdates;
+    if(handler)handler.postMessage(null);
+    else checkWebUpdate(true);
+  };
+  $("example").onclick=()=>{delete cache[key()];renderForm();solve();$("notice").textContent="Ejemplo cargado.";};
+  $("clear").onclick=()=>{cache[key()]={};renderForm();invalidate();persist();};
+  $("copy").onclick=async()=>{
+    if(!lastResult)return;
+    const text=tool().name+"\n"+lastResult.rows.map(r=>r.label+": "+formatRow(r)).join("\n");
+    try{await navigator.clipboard.writeText(text);$("notice").textContent="Resultados copiados.";}
+    catch(e){
+      const box=$("copyFallback");box.value=text;box.hidden=false;box.focus();box.select();
+      $("notice").textContent="Selecciona y copia los resultados.";
+    }
+  };
+  render();
+})();
+</script>
+
+<script>
+async function checkWebUpdate(manual = false) {
+  const notice = document.getElementById("updateNotice");
+  if (location.protocol === "file:") {
+    if (manual) notice.textContent = "Consulta disponible al abrir la calculadora desde la página web.";
+    return;
+  }
+  try {
+    const response = await fetch("./version.json?t=" + Date.now(), {cache:"no-store"});
+    if (!response.ok) throw new Error("Sin conexión");
+    const data = await response.json();
+    if (!/^\d+(\.\d+)*$/.test(data.version)) throw new Error("Versión inválida");
+    const current = [1,1], remote = data.version.split(".").map(Number);
+    let newer = false;
+    for (let i=0; i<Math.max(current.length,remote.length); i++) {
+      const a=remote[i]||0, b=current[i]||0;
+      if (a!==b) {newer=a>b; break;}
+    }
+    if (newer) {
+      const key="geometria-web-reload-" + data.version;
+      if (manual || !sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key,"1");
+        const target = new URL(location.href);
+        target.searchParams.set("v",data.version);
+        location.replace(target.href);
+      } else notice.textContent="Hay una versión nueva. Recarga la página.";
+    } else if (manual) notice.textContent="La calculadora está actualizada.";
+  } catch (_) {
+    if (manual) notice.textContent="No se pudo consultar la versión. Inténtalo de nuevo.";
+  }
+}
+window.addEventListener("load", () => checkWebUpdate());
+</script>
+
+</body>
+</html>
