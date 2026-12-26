@@ -1,8 +1,8 @@
 {
   "packageName": "com.ivanbonilla.geometriaexacta",
-  "versionCode": 4,
-  "versionName": "2.2",
-  "notes": "Enlace de actualización de la central integrado.",
-  "sha256": "6ce94657ac0813797fc02903f7dbd30c6efec9adcf6fa5fc6dabc289e3f0dabb",
-  "apkUrl": "https://ivanbonilla802-hue.github.io/juegos-ivan-bonilla/juegos/geometria-exacta/geometria-exacta-4.apk"
+  "versionCode": 5,
+  "versionName": "2.3",
+  "notes": "Nuevo Reto diario de 10 figuras, con límite de 3 minutos y récord personal.",
+  "sha256": "52fd9ba13a09ec307609cb884fabf027cb73d96d8ac5329e60f38a5496d3a1df",
+  "apkUrl": "https://ivanbonilla802-hue.github.io/juegos-ivan-bonilla/juegos/geometria-exacta/geometria-exacta-5.apk"
 }
