@@ -1,8 +1,8 @@
 {
   "packageName": "com.ivanbonilla.geometriaexacta",
-  "versionCode": 5,
-  "versionName": "2.3",
-  "notes": "Nuevo Reto diario de 10 figuras, con límite de 3 minutos y récord personal.",
-  "sha256": "52fd9ba13a09ec307609cb884fabf027cb73d96d8ac5329e60f38a5496d3a1df",
-  "apkUrl": "https://ivanbonilla802-hue.github.io/juegos-ivan-bonilla/juegos/geometria-exacta/geometria-exacta-5.apk"
+  "versionCode": 6,
+  "versionName": "2.4",
+  "notes": "Avatar guía Geo, 100 monedas iniciales, 15 niveles de 1 minuto, 2 monedas por nivel y compra de tiempo extra.",
+  "sha256": "d2fe4f6e903a77c4d8d18d549da04819753568e0008cfaa61916b15f6055765e",
+  "apkUrl": "https://ivanbonilla802-hue.github.io/juegos-ivan-bonilla/juegos/geometria-exacta/geometria-exacta-6.apk"
 }
