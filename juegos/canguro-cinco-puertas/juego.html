@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#182c32">
+<title>Conejo de las 5 Puertas 3D</title>
+<style>:root{color-scheme:dark;--bg:#182c32;--panel:#244047;--line:#45636a;--text:#f8edcf;--muted:#b6cdca;--gold:#ffd071;--mint:#89dbb9}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,Segoe UI,sans-serif}
+body{background:radial-gradient(ellipse at top,#31535b,var(--bg) 70%);color:var(--text)}
+button{font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.52;cursor:default}
+.shell{max-width:900px;margin:auto;padding:clamp(12px,3vw,26px) 14px max(20px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--mint);margin:0 0 5px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,5.1vw,42px);line-height:1.08;letter-spacing:-.045em}
+.credit,footer{color:var(--muted);font-size:12px;margin-top:5px}
+.shop-icon,.secondary,.controls button{border:2px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px}
+.shop-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:62px;min-height:61px;padding:3px;font-size:10px;color:var(--gold)}
+.shop-icon svg{width:39px;height:39px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:11px}
+.stats>div{border:1px solid var(--line);border-radius:12px;background:#20373e;padding:8px 10px;min-width:0}
+.stats span{display:block;color:var(--muted);font-size:11px}.stats strong{font-size:clamp(17px,3.8vw,25px);line-height:1.2}
+.life-line,.gold-line{display:flex;align-items:center;gap:6px;min-height:28px}
+#lives{color:#ff9e91}#coins{color:var(--gold)}
+#hearts{display:inline-flex;gap:1px;font-style:normal;color:#ff867c;font-size:clamp(11px,3vw,20px)}
+.coin-icon{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;font-size:13px;font-style:normal;color:#895313;background:linear-gradient(140deg,#fff0a0,#e8a72e 60%,#ffcf63);border:2px solid #f5c967;box-shadow:inset 0 0 0 1px #a66e1f,0 2px 0 #9f661f}
+.scene{position:relative;overflow:hidden;border:2px solid #64838a;border-radius:16px;background:#94b9ba;box-shadow:0 5px 0 #12262c;aspect-ratio:960/520}
+.landscape,canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+canvas{touch-action:manipulation}
+.progress{margin:13px 0;color:var(--muted);font-size:12px}.track{height:7px;background:#14282e;border-radius:5px;overflow:hidden;margin-top:5px}
+#bar{height:100%;background:var(--mint);width:0;transition:width .15s}
+.controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.controls button{min-height:46px;font-size:19px}.controls button.selected{background:#366458;border-color:var(--mint);color:#fff}
+.message{min-height:36px;margin:10px 0 5px;color:var(--gold);font-size:13px;line-height:1.4}
+.toolbar,.actions{display:flex;gap:8px;flex-wrap:wrap}.secondary,.actions button{padding:9px 12px;font-size:13px}
+footer{border-top:1px solid var(--line);padding-top:12px;margin-top:16px;line-height:1.5}
+.shade{position:fixed;inset:0;background:#10242bdc;display:grid;place-items:center;padding:14px;z-index:5;overflow:auto}
+[hidden]{display:none!important}.panel{width:min(100%,420px);max-height:calc(100vh - 28px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 7px 0 #12262c}
+.panel h2{font-size:clamp(23px,6vw,32px);letter-spacing:-.04em;line-height:1.12;margin-bottom:10px}
+#panelBody{font-size:14px;line-height:1.5;color:var(--muted)}#panelBody p{margin:8px 0}
+.actions{margin-top:14px}.actions button{border:1px solid var(--line);border-radius:9px;color:var(--text);background:#31525a}
+.actions .primary{background:var(--gold);border-color:#ca9c4c;color:#30283b}
+.shop-item{border:1px solid var(--line);border-radius:10px;margin:9px 0;padding:10px}
+.shop-item strong{color:var(--text);display:block}.shop-item button{border:1px solid #bd985a;border-radius:8px;background:#514735;color:var(--gold);padding:7px 10px;margin-top:7px}
+.wheel-wrap{position:relative;width:154px;height:154px;margin:14px auto}
+.wheel{position:absolute;inset:0;border:4px solid var(--gold);border-radius:50%;background:conic-gradient(#e7ad59 0 60deg,#648db6 60deg 120deg,#70b69c 120deg 180deg,#d88981 180deg 240deg,#967db6 240deg 300deg,#e7ad59 300deg 360deg);transition:transform 2.6s cubic-bezier(.12,.72,.15,1)}
+.wheel span{position:absolute;left:50%;top:50%;font-size:11px;font-weight:900;color:#20243a;white-space:nowrap}
+.pointer{position:absolute;z-index:2;top:-8px;left:calc(50% - 8px);color:var(--gold);font-size:21px;line-height:1}
+.wheel-key{font-size:11px;text-align:center;color:var(--muted)}
+@media(max-width:360px){.stats>div{padding:7px 6px}.life-line,.gold-line{gap:3px}.shop-icon{width:54px}}
+@media(prefers-reduced-motion:reduce){.track div,.wheel{transition-duration:.01ms}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div><p class="eyebrow">JUEGOS DE IVÁN BONILLA</p><h1>Conejo de las 5 Puertas 3D</h1><p class="credit">Hecho en Nicaragua</p></div>
+    <button id="shopBtn" class="shop-icon" aria-label="Abrir tienda y ruleta" title="Tienda">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h34l-4-10H11z" fill="#e9ae50" stroke="#fff0b2" stroke-width="2"/><path d="M9 21v19h30V21" fill="#376568" stroke="#e9ae50" stroke-width="2.5"/><path d="M5 19q0 7 6 7 5 0 6-7 1 7 7 7t7-7q1 7 6 7t6-7" fill="#f2d18a" stroke="#8c6035" stroke-width="2"/><path d="M20 40V28h9v12" fill="#19383a" stroke="#e9ae50" stroke-width="2"/></svg>
+      <span>Tienda</span>
+    </button>
+  </header>
+  <section class="stats" aria-label="Estado de la partida">
+    <div><span>Nivel</span><strong id="level">1 / 20</strong></div>
+    <div class="life-stat"><span>Vidas</span><div class="life-line"><i id="hearts" aria-hidden="true"></i><strong id="lives">3</strong></div></div>
+    <div class="gold-stat"><span>Oro</span><div class="gold-line"><i class="coin-icon" aria-hidden="true">★</i><strong id="coins">100</strong></div></div>
+  </section>
+  <div class="scene">
+    <svg class="landscape" viewBox="0 0 960 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#78b9cb"/><stop offset=".68" stop-color="#d9deba"/><stop offset="1" stop-color="#a5bd92"/></linearGradient><radialGradient id="sun"><stop stop-color="#fff5bf"/><stop offset="1" stop-color="#ffe0a0"/></radialGradient></defs>
+      <path fill="url(#sky)" d="M0 0h960v520H0z"/>
+      <circle cx="795" cy="78" r="39" fill="url(#sun)" opacity=".9"/>
+      <path d="M0 258 75 205 134 224 227 150 300 211 380 164 475 229 571 165 652 209 747 146 832 199 909 163 960 188V390H0z" fill="#83a7a0"/>
+      <path d="M0 286 90 238 167 254 258 211 340 250 437 205 515 260 630 212 722 250 828 203 960 245V420H0z" fill="#688e79"/>
+      <path d="M0 305q85-42 164-15t173-7q83-34 161 5t180-12q93-31 175-5t107-7v256H0z" fill="#78956a"/>
+      <path d="M0 344q130-31 244-15t234-4q112-23 234 0t248-19v214H0z" fill="#879d70"/>
+    </svg>
+    <canvas id="scene" width="960" height="520" aria-label="Escenario 3D con un conejo y cinco puertas"></canvas>
+  </div>
+  <div class="progress"><span id="progressText">Puertas superadas 0 / 5</span><div class="track"><div id="bar"></div></div></div>
+  <div class="controls" id="controls" aria-label="Mover el conejo">
+    <button data-door="0">1</button><button data-door="1">2</button><button data-door="2">3</button><button data-door="3">4</button><button data-door="4">5</button>
+  </div>
+  <p id="message" class="message" role="status" aria-live="polite">Elige una puerta para colocar al conejo.</p>
+  <div class="toolbar">
+    <button id="pauseBtn" class="secondary">Ⅱ Pausa</button>
+    <button id="helpBtn" class="secondary">Cómo jugar</button>
+    <button id="updateBtn" class="secondary">Buscar actualización</button>
+  </div>
+  <footer>© Iván Bonilla · Creador del juego · Hecho en Nicaragua · Versión 1.0</footer>
+</main>
+<div class="shade" id="shade" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <section class="panel">
+    <p class="eyebrow" id="panelTag">JUEGOS DE IVÁN BONILLA</p>
+    <h2 id="panelTitle">Conejo de las 5 Puertas 3D</h2>
+    <div id="panelBody"></div>
+    <div class="actions" id="panelActions"></div>
+  </section>
+</div>
+<script>// Motor independiente de la pantalla y de los controles.
+(function(root,factory){
+  const api=factory();
+  if(typeof module==="object"&&module.exports)module.exports=api;
+  else root.ConejoEngine=api;
+})(typeof globalThis!=="undefined"?globalThis:this,function(){
+  "use strict";
+  const LEVELS=20, LIFE_COST=20, SPIN_COST=10;
+  const PRIZES=["life","5","10","15","20","life"];
+  class Game{
+    constructor(random=Math.random,saved=null){
+      this.random=random;this.coins=100;this.reserve=0;this.best=1;
+      this.level=1;this.lives=3;this.position=2;this.cleared=0;
+      this.status="ready";this.phase="idle";this.paused=false;this.trap=-1;this.airborne=false;
+      this.remaining=0;this.duration=0;this.message="";
+      if(saved)this.restore(saved);
+    }
+    restore(s){
+      const integer=(v,min,max,fallback)=>Number.isSafeInteger(v)&&v>=min&&v<=max?v:fallback;
+      this.coins=integer(s.coins,0,1000000,100);
+      this.reserve=integer(s.reserve,0,999,0);this.best=integer(s.best,1,LEVELS,1);
+      const r=s.run;
+      if(!r||!["playing","levelclear","over","won"].includes(r.status))return;
+      this.level=integer(r.level,1,LEVELS,1);this.lives=integer(r.lives,0,999,3);
+      this.cleared=integer(r.cleared,0,this.required(),0);this.status=r.status;
+      this.position=2;
+      if(this.status==="playing"){
+        if(this.lives===0){this.status="over";return;}
+        this.safe();this.paused=true;
+      }
+    }
+    snapshot(){
+      const run=this.status==="ready"?null:{status:this.status,level:this.level,lives:this.lives,
+        cleared:this.phase==="falling"?0:this.cleared};
+      return {coins:this.coins,reserve:this.reserve,best:this.best,run};
+    }
+    required(){return 4+this.level;}
+    safe(){
+      this.phase="placing";this.trap=-1;this.duration=0;this.remaining=0;
+      this.message="Coloca al conejo en una puerta para iniciar la apertura.";
+    }
+    arm(){
+      this.phase="safe";this.trap=-1;this.duration=Math.max(.75,1.65-(this.level-1)*.04);
+      this.remaining=this.duration;this.message="¡Posición lista! Se abrirá una puerta al azar.";
+    }
+    start(){
+      this.airborne=false;
+      this.level=1;this.lives=Math.min(999,3+this.reserve);this.reserve=0;
+      this.position=2;this.cleared=0;this.status="playing";this.paused=false;
+      this.message="Muévete a una puerta segura.";this.safe();
+    }
+    next(){
+      if(this.status!=="levelclear")return;
+      if(this.level>=LEVELS){this.status="won";return;}
+      this.airborne=false;this.level++;this.cleared=0;this.position=2;this.status="playing";this.paused=false;
+      this.message="Nivel "+this.level+". ¡Atento a las puertas!";this.safe();
+    }
+    beginJump(){
+      if(this.status!=="playing"||this.paused||this.phase==="falling")return false;
+      this.airborne=true;return true;
+    }
+    move(pos){
+      if(this.status!=="playing"||this.paused||this.phase==="falling"||!Number.isInteger(pos)||pos<0||pos>4)return false;
+      this.airborne=false;this.position=pos;
+      if(this.phase==="placing")this.arm();
+      if(this.phase==="open"&&this.position===this.trap)this.fall();
+      return true;
+    }
+    fall(){
+      if(this.phase==="falling")return;
+      this.airborne=false;
+      this.lives=Math.max(0,this.lives-1);this.phase="falling";
+      this.duration=.9;this.remaining=.9;this.message="¡Caíste! Pierdes una vida.";
+    }
+    tick(seconds){
+      if(this.status!=="playing"||this.paused||this.phase==="placing"||!Number.isFinite(seconds)||seconds<=0)return;
+      let dt=Math.min(seconds,1);
+      while(dt>0&&this.status==="playing"&&!this.paused&&this.phase!=="placing"){
+        if(dt<this.remaining){this.remaining-=dt;break;}
+        dt-=this.remaining;
+        if(this.phase==="safe"){
+          this.trap=Math.min(4,Math.floor(this.random()*5));this.phase="warning";
+          this.duration=Math.max(.45,.98-(this.level-1)*.025);this.remaining=this.duration;
+          this.message="¡Atención! Una puerta está por abrirse.";
+        }else if(this.phase==="warning"){
+          this.phase="open";this.duration=Math.max(.7,1.05-(this.level-1)*.018);
+          this.remaining=this.duration;this.message="¡Puerta abierta! Evítala.";
+          if(!this.airborne&&this.position===this.trap)this.fall();
+        }else if(this.phase==="open"){
+          this.cleared++;this.message="¡Bien! Puerta superada.";
+          if(this.cleared>=this.required()){
+            this.coins+=5;this.best=Math.max(this.best,Math.min(LEVELS,this.level+1));
+            this.status="levelclear";this.phase="idle";this.remaining=0;
+          }else this.safe();
+        }else if(this.phase==="falling"){
+          if(this.lives===0){this.status="over";this.phase="idle";this.remaining=0;}
+          else{
+            this.cleared=0;this.position=2;this.message="Reinicias este nivel con "+this.lives+" vidas.";
+            this.safe();
+          }
+        }else break;
+      }
+    }
+    buyLife(){
+      const active=this.status==="playing"||this.status==="levelclear";
+      if(this.coins<LIFE_COST||(active?this.lives:this.reserve)>=999)return false;
+      this.coins-=LIFE_COST;if(active)this.lives++;else this.reserve++;return true;
+    }
+    spin(){
+      if(this.coins<SPIN_COST)return null;
+      this.coins-=SPIN_COST;
+      const index=Math.min(5,Math.floor(this.random()*6)),prize=PRIZES[index];
+      const active=this.status==="playing"||this.status==="levelclear";
+      if(prize==="life"){
+        if((active?this.lives:this.reserve)>=999){this.coins+=20;return {index,label:"+20 monedas"};}
+        if(active)this.lives++;else this.reserve++;
+        return {index,label:"+1 vida"};
+      }
+      this.coins+=Number(prize);return {index,label:"+"+prize+" monedas"};
+    }
+  }
+  return {Game,LEVELS,LIFE_COST,SPIN_COST,PRIZES};
+});
+
+
+</script>
+<script>// Escena tridimensional original. Las mallas se comparten con el renderizador de respaldo.
+let scene=document.getElementById("scene");
+const V={
+  add:(a,b)=>a.map((v,i)=>v+b[i]), sub:(a,b)=>a.map((v,i)=>v-b[i]),
+  mul:(a,s)=>a.map(v=>v*s), dot:(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  norm:a=>{const n=Math.hypot(...a)||1;return a.map(v=>v/n);}
+};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const RX=(v,a)=>[v[0],v[1]*Math.cos(a)-v[2]*Math.sin(a),v[1]*Math.sin(a)+v[2]*Math.cos(a)];
+const RZ=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a),v[2]];
+class Mesh{
+  constructor(){this.data=[];}
+  vertex(p,n,c,m){this.data.push(...p,...n,...c,m);}
+  tri(a,b,c,na,nb,nc,col,mat=0){
+    const color=rgb(col);this.vertex(a,na,color,mat);this.vertex(b,nb,color,mat);this.vertex(c,nc,color,mat);
+  }
+  quad(a,b,c,d,n,col,mat=0){this.tri(a,b,c,n,n,n,col,mat);this.tri(a,c,d,n,n,n,col,mat);}
+  box(c,s,col,mat=0){
+    const [x,y,z]=c,[a,b,d]=s.map(v=>v/2),l=x-a,r=x+a,t=y+b,u=y-b,f=z+d,k=z-d;
+    this.quad([l,t,k],[l,t,f],[r,t,f],[r,t,k],[0,1,0],col,mat);
+    this.quad([l,u,f],[l,u,k],[r,u,k],[r,u,f],[0,-1,0],col,mat);
+    this.quad([l,u,f],[r,u,f],[r,t,f],[l,t,f],[0,0,1],col,mat);
+    this.quad([r,u,k],[l,u,k],[l,t,k],[r,t,k],[0,0,-1],col,mat);
+    this.quad([l,u,k],[l,u,f],[l,t,f],[l,t,k],[-1,0,0],col,mat);
+    this.quad([r,u,f],[r,u,k],[r,t,k],[r,t,f],[1,0,0],col,mat);
+  }
+  egg(c,s,col,angle=0,tilt=0,mat=0){
+    const point=(u,v)=>{
+      const q=[Math.cos(u)*Math.sin(v),Math.cos(v),Math.sin(u)*Math.sin(v)];
+      const p=RZ(RX(q.map((n,i)=>n*s[i]),tilt),angle);
+      const n=V.norm(RZ(RX(q.map((n,i)=>n/s[i]),tilt),angle));
+      return [V.add(c,p),n];
+    };
+    for(let j=0;j<14;j++)for(let i=0;i<22;i++){
+      const u=i*2*Math.PI/22,un=(i+1)*2*Math.PI/22,v=j*Math.PI/14,vn=(j+1)*Math.PI/14;
+      const [a,na]=point(u,v),[b,nb]=point(un,v),[d,nd]=point(u,vn),[e,ne]=point(un,vn);
+      this.tri(a,b,e,na,nb,ne,col,mat);this.tri(a,e,d,na,ne,nd,col,mat);
+    }
+  }
+  tail(points,radii,col){
+    const rings=points.map((p,i)=>{
+      const t=V.norm(V.sub(points[Math.min(i+1,points.length-1)],points[Math.max(0,i-1)]));
+      const a=V.norm(V.cross(t,[0,0,1])),b=V.norm(V.cross(t,a));
+      return Array.from({length:12},(_,j)=>{
+        const h=j*2*Math.PI/12,n=V.add(V.mul(a,Math.cos(h)),V.mul(b,Math.sin(h)));
+        return [V.add(p,V.mul(n,radii[i])),n];
+      });
+    });
+    for(let i=0;i<rings.length-1;i++)for(let j=0;j<12;j++){
+      const k=(j+1)%12,[a,na]=rings[i][j],[b,nb]=rings[i][k],[c,nc]=rings[i+1][k],[d,nd]=rings[i+1][j];
+      this.tri(a,b,c,na,nb,nc,col);this.tri(a,c,d,na,nc,nd,col);
+    }
+  }
+}
+const slots=[-3.12,-1.56,0,1.56,3.12];
+const ground=new Mesh(),lid=new Mesh(),animal=new Mesh();
+const wood="#a76532",edge="#583b29",metal="#68727a",soil="#71503a",grass="#6c9552";
+// Plataforma con huecos reales y paredes interiores.
+ground.box([0,-1.22,0],[8.65,.26,2.85],soil,2);
+ground.box([0,-.10,-1.04],[8.65,.2,.76],grass,2);
+ground.box([0,-.10,1.12],[8.65,.2,.62],grass,2);
+let left=-4.325;
+for(const x of slots){
+  const l=x-.64,r=x+.64;
+  if(l>left)ground.box([(left+l)/2,-.10,.065],[l-left,.2,1.45],grass,2);
+  ground.box([x,-1.055,.065],[1.28,.05,1.45],"#241d19");
+  ground.box([l+.018,-.57,.065],[.035,.98,1.45],edge,1);
+  ground.box([r-.018,-.57,.065],[.035,.98,1.45],edge,1);
+  ground.box([x,-.57,-.645],[1.28,.98,.035],edge,1);
+  ground.box([x,-.57,.775],[1.28,.98,.035],edge,1);
+  left=r;
+}
+if(left<4.325)ground.box([(left+4.325)/2,-.10,.065],[4.325-left,.2,1.45],grass,2);
+ground.box([0,-.65,1.39],[8.65,.93,.12],soil,2);
+ground.box([0,-.22,1.42],[8.68,.12,.13],"#547a3f",2);
+for(let i=0;i<18;i++){
+  const x=-4.08+i*.48;
+  ground.box([x,-.48,1.46],[.44,.18,.035],i%3===0?"#936447":"#805a40",2);
+  ground.box([x+.08,-.81,1.46],[.42,.18,.035],i%2?"#805a40":"#936447",2);
+}
+// La puerta gira sobre una bisagra en el borde posterior.
+lid.box([0,-.035,.715],[1.23,.09,1.42],edge,1);
+for(let i=0;i<5;i++)lid.box([-.48+i*.24,.022,.715],[.226,.055,1.37],i%2?wood:"#b87840",1);
+for(const z of [.18,1.25]){
+  lid.box([0,.06,z],[1.22,.035,.11],metal);
+  for(const x of [-.48,.48])lid.egg([x,.085,z],[.045,.018,.045],"#b9b4a2");
+}
+lid.box([0,.079,.71],[.34,.035,.29],"#744b2e",1);
+// Indicador de posición en cada puerta se dibuja con controles numerados.
+
+// Conejo de frente, mirando al jugador desde el eje Z positivo.
+const fur="#a48970",warm="#b99b80",cream="#e9d8bd";
+animal.egg([0,.49,-.43],[.19,.20,.19],cream,0,0,3);
+animal.egg([0,.57,0],[.40,.46,.33],fur,0,0,3);
+animal.egg([0,.60,.19],[.25,.34,.20],cream,0,0,3);
+animal.egg([0,1.04,.14],[.32,.29,.26],warm,0,0,3);
+for(const side of [-1,1]){
+  const ang=-side*.27;
+  animal.egg([side*.23,1.55,.10],[.105,.41,.095],fur,ang,0,3);
+  animal.egg([side*.24,1.58,.173],[.064,.30,.040],"#ce9a89",ang,0,3);
+  animal.egg([side*.205,1.105,.337],[.073,.093,.055],"#46372e");
+  animal.egg([side*.205-.016,1.14,.380],[.019,.023,.015],"#fff1d4");
+  animal.egg([side*.31,.40,0],[.19,.29,.26],fur,0,0,3);
+  animal.egg([side*.31,.15,.15],[.16,.105,.25],warm,0,0,3);
+  animal.egg([side*.15,.43,.26],[.105,.24,.105],warm,0,0,3);
+  animal.egg([side*.16,.19,.33],[.12,.105,.16],cream,0,0,3);
+  animal.egg([side*.105,.95,.36],[.15,.13,.15],cream,0,0,3);
+  for(let j=0;j<3;j++){
+    const y=.91+j*.035;
+    animal.tail([[side*.17,y,.45],[side*.35,y+(j-1)*.025,.49],[side*.52,y+(j-1)*.06,.46]],
+      [.009,.006,.0015],"#d8c8aa");
+  }
+}
+animal.egg([0,1.005,.493],[.073,.056,.055],"#b97570");
+const digits=[[1,2],[0,2,6,5,3],[0,1,6,2,3],[4,6,1,2],[0,1,4,6,3]];
+const numbers=digits.map(parts=>{
+  const m=new Mesh(),seg=[
+    [0,-.14,.19,.034], [.09,-.07,.034,.13], [.09,.07,.034,.13],
+    [0,.14,.19,.034],[-.09,.07,.034,.13],[-.09,-.07,.034,.13],[0,0,.19,.034]
+  ];
+  for(const n of parts){const [x,z,w,d]=seg[n];m.box([x,.104,.72-z],[w,.012,d],"#f4d79c");}
+  return m;
+});
+const shadow=new Mesh();
+shadow.egg([0,0,0],[.46,.012,.24],"#493a2c");
+function identity(){return [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];}
+function model(x=0,y=0,z=0,ax=0,az=0){
+  const cx=Math.cos(ax),sx=Math.sin(ax),cz=Math.cos(az),sz=Math.sin(az);
+  return [cz,sz,0,0,-sz*cx,cz*cx,sx,0,sz*sx,-cz*sx,cx,0,x,y,z,1];
+}
+function multiply(a,b){
+  const r=new Array(16).fill(0);
+  for(let c=0;c<4;c++)for(let row=0;row<4;row++)for(let k=0;k<4;k++)r[c*4+row]+=a[k*4+row]*b[c*4+k];
+  return r;
+}
+function camera(aspect){
+  const eye=[0,4.65,8.1],target=[0,.02,0],z=V.norm(V.sub(eye,target));
+  const x=V.norm(V.cross([0,1,0],z)),y=V.cross(z,x);
+  const view=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-V.dot(x,eye),-V.dot(y,eye),-V.dot(z,eye),1];
+  const f=1/Math.tan(39*Math.PI/360),near=.1,far=50;
+  const proj=[f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
+  return multiply(proj,view);
+}
+const vertexSource=`
+attribute vec3 p; attribute vec3 n; attribute vec3 c; attribute float material;
+uniform mat4 vp; uniform mat4 model;
+varying vec3 N; varying vec3 C; varying vec3 P; varying float M;
+void main(){vec4 w=model*vec4(p,1.0);P=w.xyz;N=mat3(model)*n;C=c;M=material;gl_Position=vp*w;}
+`;
+const fragmentSource=`
+precision mediump float;
+varying vec3 N; varying vec3 C; varying vec3 P; varying float M;
+uniform float alert;
+float noise(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*4375.5453);}
+void main(){
+ vec3 n=normalize(N),l=normalize(vec3(-.45,.85,.55));
+ float d=max(dot(n,l),0.0);
+ float hemi=.48+.16*(n.y*.5+.5);
+ float textureValue=1.0;
+ if(M>.5 && M<1.5){
+   float grain=sin(P.x*94.0+sin(P.z*8.0+P.y*7.0)*2.2);
+   textureValue= .95+.047*grain+.045*noise(floor(P*95.0));
+ }else if(M>1.5 && M<2.5){
+   textureValue=.88+.18*noise(floor(P*48.0));
+ }else if(M>2.5){
+   textureValue=.93+.10*noise(floor(P*145.0));
+ }
+ vec3 color=C*textureValue*(hemi+.43*d);
+ float shine=pow(max(dot(n,normalize(l+normalize(vec3(0.0,4.65,8.1)-P))),0.0),28.0)*.10;
+ color+=shine;
+ color=mix(color,vec3(1.0,.53,.17),alert*.33);
+ gl_FragColor=vec4(color,1.0);
+}
+`;
+let gl=null,program=null,attributes=[],uniforms={},buffers=new Map(),fallback=null;
+const meshes=[ground,lid,animal,shadow,...numbers];
+function initRenderer(){
+  try{
+    gl=scene.getContext("webgl",{alpha:true,antialias:true,preserveDrawingBuffer:false});
+    if(!gl)throw Error("WebGL");
+    function shader(type,source){
+      const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    program=gl.createProgram();
+    gl.attachShader(program,shader(gl.VERTEX_SHADER,vertexSource));
+    gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragmentSource));
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error("Programa 3D");
+    gl.useProgram(program);
+    attributes=["p","n","c","material"].map(n=>gl.getAttribLocation(program,n));
+    for(const n of ["vp","model","alert"])uniforms[n]=gl.getUniformLocation(program,n);
+    for(const m of meshes){
+      const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.data),gl.STATIC_DRAW);buffers.set(m,b);
+    }
+    gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
+  }catch(e){
+    if(gl){const replacement=scene.cloneNode();scene.replaceWith(replacement);scene=replacement;}
+    gl=null;fallback=scene.getContext("2d");
+  }
+}
+function transform4(m,p,w=1){
+  return [0,1,2,3].map(i=>m[i]*p[0]+m[4+i]*p[1]+m[8+i]*p[2]+m[12+i]*w);
+}
+function pickDoor(clientX){
+  const r=scene.getBoundingClientRect(),vp=camera(scene.width/scene.height);
+  let best=0,dist=Infinity;
+  slots.forEach((x,i)=>{
+    const p=transform4(vp,[x,.1,.06]),sx=r.left+(p[0]/p[3]*.5+.5)*r.width;
+    if(Math.abs(clientX-sx)<dist){dist=Math.abs(clientX-sx);best=i;}
+  });
+  return best;
+}
+function renderFallback(vp,items){
+  const c=fallback,W=scene.width,H=scene.height,faces=[];
+  c.clearRect(0,0,W,H);
+  for(const [mesh,mat,alert] of items){
+    const mvp=multiply(vp,mat),data=mesh.data;
+    for(let i=0;i<data.length;i+=30){
+      const pts=[];let depth=0,light=0;
+      for(let j=0;j<3;j++){
+        const k=i+j*10,q=transform4(mvp,data.slice(k,k+3));
+        if(q[3]<=0)break;
+        pts.push([(q[0]/q[3]*.5+.5)*W,(-q[1]/q[3]*.5+.5)*H]);
+        depth+=q[2]/q[3];
+        const n=transform4(mat,data.slice(k+3,k+6),0);
+        light+=Math.max(0,(-.4*n[0]+.85*n[1]+.55*n[2]))/3;
+      }
+      if(pts.length!==3)continue;
+      const col=data.slice(i+6,i+9).map((v,k)=>Math.round(Math.min(255,255*(v*(.61+.43*light)*(1-alert*.25)+[1,.53,.17][k]*alert*.25))));
+      faces.push([depth,pts,"rgb("+col.join(",")+")"]);
+    }
+  }
+  faces.sort((a,b)=>b[0]-a[0]);
+  for(const [,p,col] of faces){
+    c.fillStyle=col;c.beginPath();c.moveTo(...p[0]);c.lineTo(...p[1]);c.lineTo(...p[2]);c.closePath();c.fill();
+  }
+}
+initRenderer();
+scene.addEventListener("webglcontextlost",e=>{e.preventDefault();});
+scene.addEventListener("webglcontextrestored",()=>{
+  buffers.clear();program=null;attributes=[];uniforms={};initRenderer();
+});
+const doorAngles=[0,0,0,0,0];
+let renderTime=0;
+function scaledModel(mat,sx,sy,sz){
+  const out=mat.slice();
+  for(let i=0;i<3;i++){out[i]*=sx;out[4+i]*=sy;out[8+i]*=sz;}
+  return out;
+}
+function drawGame(game,time,visualX,jumpHeight=0,squash=0,stretch=0){
+  if(fallback&&time-renderTime<1/24)return;
+  const dt=Math.min(.1,Math.max(0,time-renderTime));renderTime=time;
+  const items=[[ground,identity(),0]];
+  for(let i=0;i<5;i++){
+    const open=game.trap===i&&(game.phase==="open"||game.phase==="falling");
+    const target=open?1:0;
+    doorAngles[i]+=Math.max(-dt*7,Math.min(dt*7,target-doorAngles[i]));
+    const angle=-doorAngles[i]*1.36,mat=model(slots[i],.035,-.66,angle);
+    const alert=game.trap===i&&game.phase==="warning" ? .55+.4*Math.sin(time*17) : 0;
+    items.push([lid,mat,alert],[numbers[i],mat,0]);
+  }
+  const x=(visualX-2)*1.56;
+  let drop=0;
+  if(game.phase==="falling")drop=1-Math.max(0,game.remaining/game.duration);
+  if(drop===0){
+    const sh=1-Math.min(.35,jumpHeight*.38);
+    items.push([shadow,scaledModel(model(x,.115,.06),sh,1,sh),0]);
+  }
+  const body=scaledModel(model(x,-.05+jumpHeight-drop*1.65,.04,0,-drop*.8),
+    1+.09*squash-.025*stretch,1-.15*squash+.07*stretch,1+.07*squash);
+  items.push([animal,body,0]);
+  const vp=camera(scene.width/scene.height);
+  if(!gl){renderFallback(vp,items);return;}
+  if(gl.isContextLost())return;
+  gl.viewport(0,0,scene.width,scene.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(program);gl.uniformMatrix4fv(uniforms.vp,false,new Float32Array(vp));
+  for(const [mesh,mat,alert] of items){
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffers.get(mesh));
+    const sizes=[3,3,3,1],offsets=[0,12,24,36];
+    for(let j=0;j<4;j++){
+      gl.enableVertexAttribArray(attributes[j]);gl.vertexAttribPointer(attributes[j],sizes[j],gl.FLOAT,false,40,offsets[j]);
+    }
+    gl.uniformMatrix4fv(uniforms.model,false,new Float32Array(mat));gl.uniform1f(uniforms.alert,alert);
+    gl.drawArrays(gl.TRIANGLES,0,mesh.data.length/10);
+  }
+}
+
+"use strict";
+const $=id=>document.getElementById(id);
+const {Game,LEVELS,LIFE_COST,SPIN_COST,PRIZES}=ConejoEngine;
+const storageKey="canguro_cinco_puertas_v1";
+function randomUnit(){
+  if(window.crypto&&window.crypto.getRandomValues){
+    const a=new Uint32Array(1);window.crypto.getRandomValues(a);return a[0]/4294967296;
+  }
+  return Math.random();
+}
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem(storageKey)||"null");}catch(e){}
+const game=new Game(randomUnit,saved);
+let panel="intro",shopReturn="menu",spinning=false,spinResult="",lastSaved="",lastFrame=0,visualX=2,prevStatus=game.status;
+let jump=null,jumpHeight=0,landing=0,stretch=0;
+function resetMotion(position){
+  jump=null;jumpHeight=0;landing=0;stretch=0;visualX=position;game.airborne=false;
+}
+function save(){
+  const value=JSON.stringify(game.snapshot());
+  if(value===lastSaved)return;
+  try{localStorage.setItem(storageKey,value);lastSaved=value;}catch(e){}
+}
+function element(tag,text,cls){
+  const e=document.createElement(tag);
+  if(text!==undefined)e.textContent=text;
+  if(cls)e.className=cls;
+  return e;
+}
+function button(text,fn,primary=false){
+  const b=element("button",text,primary?"primary":"");b.type="button";b.onclick=fn;return b;
+}
+function paragraph(text){$("panelBody").appendChild(element("p",text));}
+function action(text,fn,primary=false){$("panelActions").appendChild(button(text,fn,primary));}
+function destination(){
+  if(game.status==="playing"){game.paused=true;show("pause");}
+  else if(game.status==="levelclear")show("levelclear");
+  else if(game.status==="over")show("over");
+  else if(game.status==="won")show("won");
+  else show("menu");
+}
+function play(){
+  game.paused=false;panel=null;$("shade").hidden=true;lastFrame=0;save();update();
+}
+function start(){game.start();resetMotion(2);prevStatus=game.status;play();}
+function openShop(){
+  if(spinning)return;
+  shopReturn=panel||(game.status==="playing"?"pause":game.status);
+  if(game.status==="playing")game.paused=true;
+  spinResult="";show("shop");
+}
+function leaveShop(){
+  if(spinning)return;
+  if(shopReturn==="intro")destination();
+  else if(shopReturn==="menu"||shopReturn==="help"||shopReturn==="pause"||
+          shopReturn==="levelclear"||shopReturn==="over"||shopReturn==="won")show(shopReturn);
+  else destination();
+}
+function show(name){
+  panel=name;$("shade").hidden=false;
+  $("panelBody").replaceChildren();$("panelActions").replaceChildren();
+  const title=$("panelTitle"),tag=$("panelTag");
+  tag.textContent="JUEGOS DE IVÁN BONILLA";
+  if(name==="intro"){
+    title.textContent="Conejo de las 5 Puertas";
+    paragraph("© Iván Bonilla. Todos los derechos reservados.");
+    paragraph("Creador del juego · Hecho en Nicaragua");
+    paragraph("Versión 1.0");
+    action("Continuar",destination,true);
+  }else if(name==="menu"){
+    title.textContent="¡Salta, Conejo!";
+    paragraph("20 niveles. Empiezas con 3 vidas y 100 monedas de oro.");
+    paragraph("Nivel más alto alcanzado · "+game.best+" / "+LEVELS);
+    action("Jugar",start,true);action("Cómo jugar",()=>show("help"));action("Tienda y ruleta",openShop);
+    action("Buscar actualización",updateApp);
+  }else if(name==="help"){
+    title.textContent="Cómo jugar";
+    paragraph("Toca una de las cinco puertas o su número para colocar al conejo. Después de cada apertura, toca una posición para iniciar otra ronda. También puedes usar las flechas o los números 1 a 5.");
+    paragraph("Una puerta al azar se ilumina antes de abrirse. Muévete si está debajo del conejo. Si cae, pierde una vida y reinicia el nivel.");
+    paragraph("Después de caer, reinicias el nivel. Con cero vidas termina la partida. Supera "+(4+game.level)+" aperturas para avanzar en este nivel.");
+    paragraph("La tienda vende una vida por "+LIFE_COST+" monedas. La ruleta cuesta "+SPIN_COST+" monedas y entrega vidas o monedas.");
+    action("Volver",()=>panel==="help"&&game.status==="playing"?show("pause"):destination(),true);
+  }else if(name==="pause"){
+    title.textContent="Partida en pausa";paragraph("Nivel "+game.level+" · "+game.lives+" vidas");
+    action("Continuar partida",play,true);action("Tienda y ruleta",openShop);
+    action("Cómo jugar",()=>show("help"));action("Reiniciar partida",()=>show("restart"));
+  }else if(name==="restart"){
+    title.textContent="¿Reiniciar la partida?";
+    paragraph("Volverás al nivel 1 con 3 vidas. Conservarás tus monedas.");
+    action("Reiniciar",start,true);action("Volver",()=>show("pause"));
+  }else if(name==="levelclear"){
+    title.textContent="¡Nivel "+game.level+" superado!";
+    paragraph("Ganaste 5 monedas de oro.");
+    action(game.level===LEVELS?"Ver resultado":"Siguiente nivel",()=>{
+      game.next();resetMotion(2);prevStatus=game.status;save();
+      if(game.status==="won")show("won");else play();
+    },true);
+    action("Tienda y ruleta",openShop);
+  }else if(name==="over"){
+    title.textContent="Fin de la partida";
+    paragraph("Te quedaste sin vidas en el nivel "+game.level+".");
+    action("Jugar de nuevo",start,true);action("Tienda y ruleta",openShop);action("Menú",()=>show("menu"));
+  }else if(name==="won"){
+    title.textContent="¡20 niveles superados!";
+    paragraph("El conejo llegó al final. Tienes "+game.coins+" monedas.");
+    action("Jugar de nuevo",start,true);action("Tienda",openShop);action("Menú",()=>show("menu"));
+  }else if(name==="shop"){
+    title.textContent="Tienda de oro";paragraph("Saldo · "+game.coins+" monedas");
+    const item=element("div",undefined,"shop-item");item.appendChild(element("strong","Comprar una vida"));
+    item.appendChild(element("p","Coste · "+LIFE_COST+" monedas"));
+    const buy=button("Comprar vida",()=>{
+      if(game.buyLife()){save();spinResult="Vida añadida.";show("shop");update();}
+    });
+    buy.disabled=game.coins<LIFE_COST||spinning;item.appendChild(buy);$("panelBody").appendChild(item);
+    const wheelBox=element("div",undefined,"wheel-wrap"),pointer=element("div","▼","pointer");
+    const wheel=element("div",undefined,"wheel");wheel.setAttribute("aria-hidden","true");
+    ["1","2","3","4","5","6"].forEach((n,i)=>{
+      const label=element("span",n);label.style.transform="translate(-50%,-50%) rotate("+i*60+30+"deg) translateY(-52px) rotate("+(-i*60-30)+"deg)";
+      wheel.appendChild(label);
+    });
+    wheelBox.appendChild(wheel);wheelBox.appendChild(pointer);$("panelBody").appendChild(wheelBox);
+    const key=element("p","1 y 6 · vida  |  2 · 5 oro  |  3 · 10 oro  |  4 · 15 oro  |  5 · 20 oro","wheel-key");
+    $("panelBody").appendChild(key);
+    const spin=button("Girar · "+SPIN_COST+" monedas",()=>{
+      if(spinning)return;
+      const prize=game.spin();if(!prize)return;
+      spinning=true;save();update();spin.disabled=true;buy.disabled=true;
+      const target=(360-(prize.index*60+30))%360;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        wheel.style.transform="rotate("+(1440+target)+"deg)";
+      }));
+      setTimeout(()=>{spinning=false;spinResult="¡Ganaste "+prize.label+"!";show("shop");},2750);
+    });
+    spin.disabled=game.coins<SPIN_COST||spinning;$("panelBody").appendChild(spin);
+    if(spinResult)paragraph(spinResult);
+    action("Volver",leaveShop,true);
+  }
+  if(name!=="shop")spinResult="";
+}
+function updateApp(){
+  if(window.AndroidUpdater)window.AndroidUpdater.checkUpdates();
+  else {paragraph("La búsqueda de actualizaciones está disponible en la aplicación Android.");}
+}
+function update(){
+  $("level").textContent=game.level+" / "+LEVELS;
+  $("lives").textContent=game.lives;$("coins").textContent=game.coins;
+  if($("hearts").dataset.count!==String(game.lives)){
+    $("hearts").dataset.count=String(game.lives);
+    $("hearts").textContent="♥".repeat(Math.min(5,game.lives));
+  }
+  $("progressText").textContent="Puertas superadas "+game.cleared+" / "+game.required();
+  $("bar").style.width=(100*game.cleared/game.required())+"%";
+  for(const b of document.querySelectorAll("[data-door]")){
+    const selected=Number(b.dataset.door)===(jump?jump.to:game.position);
+    b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected));
+    b.disabled=game.status!=="playing"||game.paused||!!panel||game.phase==="falling";
+  }
+  $("pauseBtn").disabled=game.status!=="playing"||!!panel;
+  $("message").textContent=game.status==="ready"?"Toca Jugar para empezar.":game.message;
+}
+function move(pos){
+  if(panel||game.paused||!Number.isInteger(pos)||pos<0||pos>4)return;
+  if(jump&&jump.to===pos)return;
+  if(!game.beginJump())return;
+  const distance=Math.abs(pos-visualX);
+  jump={from:visualX,to:pos,base:jumpHeight,age:0,
+    duration:Math.min(.58,.38+distance*.045),peak:Math.min(.85,.52+distance*.08)};
+  landing=0;update();
+}
+for(const b of document.querySelectorAll("[data-door]"))b.onclick=()=>move(Number(b.dataset.door));
+$("pauseBtn").onclick=()=>{if(game.status==="playing"){game.paused=true;show("pause");update();save();}};
+$("shopBtn").onclick=openShop;
+$("helpBtn").onclick=()=>{if(game.status==="playing"){game.paused=true;}show("help");update();};
+$("updateBtn").onclick=()=>{
+  if(game.status==="playing"){game.paused=true;show("pause");save();}
+  updateApp();update();
+};
+$("scene").addEventListener("pointerdown",e=>{
+  move(pickDoor(e.clientX));
+});
+document.addEventListener("keydown",e=>{
+  if(e.repeat)return;
+  if(e.key==="Escape"||e.key.toLowerCase()==="p"){
+    if(!panel&&game.status==="playing"){$("pauseBtn").click();e.preventDefault();}return;
+  }
+  if(panel)return;
+  const target=jump?jump.to:game.position;
+  if(e.key==="ArrowLeft"){move(Math.max(0,target-1));e.preventDefault();}
+  else if(e.key==="ArrowRight"){move(Math.min(4,target+1));e.preventDefault();}
+  else if(/^[1-5]$/.test(e.key)){move(Number(e.key)-1);e.preventDefault();}
+});
+function appPause(){
+  if(game.status==="playing"){game.paused=true;show("pause");save();update();}
+}
+function appResume(){appPause();show("intro");lastFrame=0;}
+function appBack(){
+  if(panel==="shop"){leaveShop();return true;}
+  if(panel==="help"){destination();return true;}
+  if(panel==="restart"){show("pause");return true;}
+  if(panel==="pause"){play();return true;}
+  if(panel==="intro"){destination();return true;}
+  if(!panel&&game.status==="playing"){appPause();return true;}
+  return false;
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)appPause();else appResume();});
+function frame(ms){
+  const dt=lastFrame?Math.min(.1,Math.max(0,(ms-lastFrame)/1000)):0;
+  lastFrame=ms;
+  if(!panel&&game.status==="playing"&&!game.paused){
+    if(jump){
+      jump.age+=dt;
+      const t=Math.min(1,jump.age/jump.duration),ease=t*t*(3-2*t);
+      visualX=jump.from+(jump.to-jump.from)*ease;
+      jumpHeight=jump.base*(1-t)+4*jump.peak*t*(1-t);
+      stretch=Math.sin(Math.PI*t);
+      if(t>=1){
+        const target=jump.to;jump=null;visualX=target;jumpHeight=0;stretch=0;landing=.16;
+        game.move(target);
+      }
+    }else landing=Math.max(0,landing-dt);
+    game.tick(dt);
+    if(game.status!==prevStatus){
+      prevStatus=game.status;
+      if(game.status==="levelclear")show("levelclear");
+      else if(game.status==="over")show("over");
+      else if(game.status==="won")show("won");
+    }
+    save();update();
+  }
+  if(game.phase==="falling"){resetMotion(game.trap);}
+  else if(game.status!=="playing"&&jump)resetMotion(game.position);
+  else if(!jump&&game.position!==visualX)resetMotion(game.position);
+  drawGame(game,ms/1000,visualX,jumpHeight,landing/.16,stretch);
+  requestAnimationFrame(frame);
+}
+show("intro");save();update();requestAnimationFrame(frame);
+
+
+
+</script>
+</body>
+</html>
+
