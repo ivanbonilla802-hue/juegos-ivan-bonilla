@@ -462,5 +462,14 @@ async function checkWebUpdate(manual = false) {
 window.addEventListener("load", () => checkWebUpdate());
 </script>
 
+<script>
+(function(){
+ const nav=document.querySelector('#toolList');
+ if(!nav || document.getElementById('tool3dLink')) return;
+ const a=document.createElement('a');a.id='tool3dLink';a.className='tool';a.href='./3d.html';
+ a.style.textDecoration='none';a.innerHTML='<span aria-hidden="true" style="font-size:22px">◇</span><span>Geometría 3D</span>';nav.append(a);
+ if('serviceWorker' in navigator && location.protocol==='https:') window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
 </body>
 </html>
