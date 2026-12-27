@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102a35"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Geometría">
+<meta name="description" content="Calculadora de geometría tridimensional: áreas, volúmenes y diagonales.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon-192.svg">
+<title>Geometría 3D · Iván Bonilla</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18313b;background:#edf2f1;--teal:#176e68;--line:#d3dfdd;--muted:#50666d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input{font:inherit}button:focus-visible,input:focus-visible{outline:3px solid #d99639;outline-offset:2px}
+header{background:linear-gradient(125deg,#102a35,#174b50);color:white;padding:22px max(18px,calc((100vw - 900px)/2))}header p{color:#bce4d9;margin:0 0 5px;font-size:11px;font-weight:800;letter-spacing:.13em}h1{font-size:clamp(27px,5vw,42px);margin:0;letter-spacing:-.05em}header a{color:#bce4d9;font-size:14px;display:inline-block;margin-top:12px}
+main{max-width:900px;margin:22px auto;padding:0 16px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 25px #19343b0b}
+h2{margin:0 0 5px;font-size:25px}.muted{color:var(--muted);font-size:14px;margin:0 0 17px}.shapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:20px}
+.shapes button{border:1px solid var(--line);border-radius:11px;background:#f6faf8;padding:11px 8px;color:#18313b;font-weight:700;min-height:48px}
+.shapes button[aria-pressed=true]{background:#d7eae4;border-color:#79b5a6;color:#11574f}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.field{display:grid;gap:6px;color:var(--muted);font-size:13px;font-weight:700}
+input{width:100%;min-height:46px;padding:10px 12px;border:1px solid #aabfbd;border-radius:10px;background:#f9fbfa;color:#18313b;font-size:17px}
+.hint{font-size:12px;color:var(--muted);margin:10px 0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.actions button{border-radius:10px;padding:11px 17px;min-height:44px;font-weight:700}.primary{background:var(--teal);color:white;border:1px solid var(--teal)}.secondary{background:#f1f6f3;border:1px solid var(--line);color:#18313b}
+.error{background:#fff0ec;color:#8d2b1e;padding:10px;border-radius:9px}.results{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}.results h3{margin:0 0 10px}.result{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #e3ebe8}.result span{color:var(--muted)}.result strong{text-align:right;font-variant-numeric:tabular-nums}.formula{background:#eaf4ef;border-left:3px solid var(--teal);padding:12px;border-radius:7px;margin-top:15px;font-size:13px}
+.diagram{background:linear-gradient(145deg,#e9f4f0,#f4f7f1);border:1px solid #d4e5de;border-radius:13px;margin:15px 0;display:grid;place-items:center;min-height:145px}.diagram svg{width:min(100%,350px);height:145px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px env(safe-area-inset-bottom)}
+[hidden]{display:none!important}@media(max-width:520px){main{padding:0 10px;margin:12px auto}.panel{border-radius:14px}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<header><p>HERRAMIENTAS DE IVÁN BONILLA</p><h1>Geometría tridimensional</h1><a href="./index.html">← Volver a la calculadora 2D</a></header>
+<main><section class="panel">
+<h2 id="shapeTitle">Cubo</h2><p class="muted" id="shapeDesc">Seis caras cuadradas iguales.</p>
+<div class="shapes" id="shapePicker" aria-label="Sólidos geométricos">
+<button type="button" data-shape="cube" aria-pressed="true">Cubo</button><button type="button" data-shape="box" aria-pressed="false">Prisma rectangular</button><button type="button" data-shape="cylinder" aria-pressed="false">Cilindro</button><button type="button" data-shape="cone" aria-pressed="false">Cono</button><button type="button" data-shape="sphere" aria-pressed="false">Esfera</button><button type="button" data-shape="pyramid" aria-pressed="false">Pirámide cuadrada</button>
+</div>
+<div class="diagram" aria-hidden="true"><svg viewBox="0 0 320 145"><g fill="#c3e0d6" stroke="#237568" stroke-width="2.5" stroke-linejoin="round"><path d="M90 48 160 13 230 48 160 83Z"/><path d="M90 48v62l70 31V83Z"/><path d="M230 48v62l-70 31V83Z" opacity=".8"/></g><path d="M160 13v70M90 48l70 35 70-35" stroke="#aa6b21" stroke-dasharray="5 4" fill="none"/></svg></div>
+<div class="fields" id="fields"></div><p class="hint">Ingresa medidas positivas en centímetros. Puedes usar coma o punto decimal.</p>
+<div class="actions"><button class="primary" id="calculate">Calcular resultados</button><button class="secondary" id="clear">Limpiar</button></div><p id="error" class="error" role="alert" hidden></p>
+<section class="results" id="results" aria-live="polite" hidden><h3>Resultados</h3><div id="output"></div><div class="formula"><strong>Fórmulas</strong><p id="formula"></p></div><div class="actions"><button class="secondary" id="copy">Copiar resultados</button></div></section>
+</section></main><footer>Calculadora de Geometría · Proyecto de Iván Bonilla</footer>
+<script>
+(()=>{
+'use strict';
+const shapes={
+cube:{name:'Cubo',desc:'Seis caras cuadradas iguales.',fields:[['a','Arista']],formula:'Área total = 6a² · Volumen = a³ · Diagonal = a√3',calc:({a})=>[['Área de una cara',a*a,'cm²'],['Área lateral',4*a*a,'cm²'],['Área total',6*a*a,'cm²'],['Volumen',a**3,'cm³'],['Diagonal de una cara',a*Math.SQRT2,'cm'],['Diagonal espacial',a*Math.sqrt(3),'cm']]},
+box:{name:'Prisma rectangular',desc:'Caja con largo, ancho y altura.',fields:[['a','Largo'],['b','Ancho'],['h','Altura']],formula:'Área total = 2(ab+ah+bh) · Volumen = abh · Diagonal = √(a²+b²+h²)',calc:({a,b,h})=>[['Área de la base',a*b,'cm²'],['Área lateral',2*h*(a+b),'cm²'],['Área total',2*(a*b+a*h+b*h),'cm²'],['Volumen',a*b*h,'cm³'],['Diagonal espacial',Math.hypot(a,b,h),'cm']]},
+cylinder:{name:'Cilindro',desc:'Dos bases circulares paralelas.',fields:[['r','Radio'],['h','Altura']],formula:'Área lateral = 2πrh · Área total = 2πr(r+h) · Volumen = πr²h',calc:({r,h})=>[['Diámetro',2*r,'cm'],['Área de la base',Math.PI*r*r,'cm²'],['Área lateral',2*Math.PI*r*h,'cm²'],['Área total',2*Math.PI*r*(r+h),'cm²'],['Volumen',Math.PI*r*r*h,'cm³']]},
+cone:{name:'Cono',desc:'Base circular y vértice superior.',fields:[['r','Radio de la base'],['h','Altura']],formula:'Generatriz = √(r²+h²) · Área total = πr(r+g) · Volumen = πr²h/3',calc:({r,h})=>{const g=Math.hypot(r,h);return [['Diámetro',2*r,'cm'],['Generatriz',g,'cm'],['Área de la base',Math.PI*r*r,'cm²'],['Área lateral',Math.PI*r*g,'cm²'],['Área total',Math.PI*r*(r+g),'cm²'],['Volumen',Math.PI*r*r*h/3,'cm³']]}},
+sphere:{name:'Esfera',desc:'Todos los puntos de la superficie están a igual distancia del centro.',fields:[['r','Radio']],formula:'Diámetro = 2r · Área = 4πr² · Volumen = 4πr³/3',calc:({r})=>[['Diámetro',2*r,'cm'],['Área de superficie',4*Math.PI*r*r,'cm²'],['Volumen',4*Math.PI*r**3/3,'cm³']]},
+pyramid:{name:'Pirámide cuadrada',desc:'Base cuadrada y cuatro caras triangulares.',fields:[['a','Lado de la base'],['h','Altura vertical']],formula:'Apotema lateral = √(h²+(a/2)²) · Área total = a²+2al · Volumen = a²h/3',calc:({a,h})=>{const l=Math.hypot(h,a/2);return [['Área de la base',a*a,'cm²'],['Apotema lateral',l,'cm'],['Área lateral',2*a*l,'cm²'],['Área total',a*a+2*a*l,'cm²'],['Volumen',a*a*h/3,'cm³']]}}
+};
+let active='cube',last='';
+const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('es-NI',{maximumFractionDigits:6}).format(n);
+function select(key){active=key;const s=shapes[key];$('shapeTitle').textContent=s.name;$('shapeDesc').textContent=s.desc;$('formula').textContent=s.formula;$('results').hidden=true;$('error').hidden=true;
+document.querySelectorAll('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shape===key)));
+$('fields').replaceChildren();s.fields.forEach(([id,label])=>{const wrap=document.createElement('label');wrap.className='field';wrap.htmlFor='v-'+id;wrap.textContent=label+' (cm)';const input=document.createElement('input');input.id='v-'+id;input.type='text';input.inputMode='decimal';input.placeholder='Ej. 5';input.autocomplete='off';wrap.append(input);$('fields').append(wrap);});}
+document.querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.shape)));
+$('calculate').addEventListener('click',()=>{try{const values={};shapes[active].fields.forEach(([id,label])=>{const raw=$('v-'+id).value.trim();if(!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw))throw Error('Escribe un valor numérico válido para '+label.toLowerCase()+'.');const n=Number(raw.replace(',','.'));if(!Number.isFinite(n)||n<=0||n>1e9)throw Error('Las medidas deben ser mayores que cero y no superar 1 000 000 000.');values[id]=n;});
+const rows=shapes[active].calc(values);$('output').replaceChildren();last=shapes[active].name+'\n'+rows.map(x=>x[0]+': '+fmt(x[1])+' '+x[2]).join('\n');
+rows.forEach(([label,value,unit])=>{const row=document.createElement('div');row.className='result';const a=document.createElement('span'),b=document.createElement('strong');a.textContent=label;b.textContent=fmt(value)+' '+unit;row.append(a,b);$('output').append(row);});
+$('formula').textContent=shapes[active].formula;$('results').hidden=false;$('error').hidden=true;
+}catch(e){$('error').textContent=e.message;$('error').hidden=false;$('results').hidden=true;}});
+$('clear').addEventListener('click',()=>{shapes[active].fields.forEach(([id])=>$('v-'+id).value='');$('results').hidden=true;$('error').hidden=true;});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('copy').textContent='Copiado';}catch(e){$('copy').textContent='Copia no disponible';}});
+select(active);
+if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script></body></html>
